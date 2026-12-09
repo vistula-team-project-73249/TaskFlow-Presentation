@@ -1,0 +1,524 @@
+
+<div class="app-container">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">T</div>
+      <span>TaskFlow</span>
+    </div>
+
+    <p class="nav-label">WORKSPACE</p>
+
+    <nav>
+      <a class="nav-item"
+         [class.active]="currentPage === 'Dashboard'"
+         (click)="setPage('Dashboard')">
+        ▦ Dashboard
+      </a>
+
+      <a class="nav-item"
+         [class.active]="currentPage === 'My Tasks'"
+         (click)="setPage('My Tasks')">
+        ☷ My Tasks
+      </a>
+
+      <a class="nav-item"
+         [class.active]="currentPage === 'Upcoming'"
+         (click)="setPage('Upcoming')">
+        ◷ Upcoming
+      </a>
+
+      <a class="nav-item"
+         [class.active]="currentPage === 'Completed'"
+         (click)="setPage('Completed')">
+        ✓ Completed
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="profile">
+        <div class="avatar">AZ</div>
+        <div>
+          <strong>Mohamed</strong>
+          <small>Personal Workspace</small>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- HEADER -->
+    <header class="topbar">
+      <div>
+        <h1>{{ pageTitle }}</h1>
+        <p>
+          {{
+          currentPage === 'Dashboard'
+          ? "Welcome back! Here's your productivity overview."
+          : currentPage === 'My Tasks'
+          ? "Manage and organize all your tasks."
+          : currentPage === 'Upcoming'
+          ? "Keep an eye on your upcoming deadlines."
+          : "Here are the tasks you have completed."
+          }}
+        </p>
+      </div>
+
+      <button class="add-button" (click)="openCreateForm()">
+        + New Task
+      </button>
+    </header>
+
+    <!-- DASHBOARD STATISTICS -->
+    <section class="stats-grid" *ngIf="currentPage === 'Dashboard'">
+
+      <div class="stat-card">
+        <span>Total Tasks</span>
+        <h2>{{ totalTasks }}</h2>
+        <small>All your tasks</small>
+      </div>
+
+      <div class="stat-card">
+        <span>In Progress</span>
+        <h2>{{ inProgressTasks }}</h2>
+        <small>Currently working on</small>
+      </div>
+
+      <div class="stat-card">
+        <span>Completed</span>
+        <h2>{{ completedTasks }}</h2>
+        <small>Successfully finished</small>
+      </div>
+
+      <div class="stat-card">
+        <span>Overdue</span>
+        <h2>{{ overdueTasks }}</h2>
+        <small>Need your attention</small>
+      </div>
+
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="progress-card" *ngIf="currentPage === 'Dashboard'">
+
+      <div class="progress-heading">
+        <div>
+          <h2>Overall Progress</h2>
+          <p>Your task completion rate</p>
+        </div>
+
+        <strong>{{ progressPercentage }}%</strong>
+      </div>
+
+      <div class="progress-track">
+        <div
+          class="progress-fill"
+          [style.width.%]="progressPercentage">
+        </div>
+      </div>
+
+      <div class="progress-footer">
+        <span>{{ completedTasks }} completed</span>
+        <span>{{ remainingTasks }} remaining</span>
+      </div>
+
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <div *ngIf="successMessage" class="success-message">
+      <span>{{ successMessage }}</span>
+      <button type="button" (click)="clearMessages()">×</button>
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">
+      <span>{{ errorMessage }}</span>
+      <button type="button" (click)="clearMessages()">×</button>
+    </div>
+
+    <!-- CREATE / EDIT FORM -->
+    <section class="create-task-section" *ngIf="showCreateForm">
+
+      <div class="form-heading">
+        <div>
+          <h2>
+            {{ editingTaskId !== null ? 'Edit Task' : 'Create a New Task' }}
+          </h2>
+          <p>
+            {{
+            editingTaskId !== null
+            ? 'Update your task information.'
+            : 'Add a task to your workspace.'
+            }}
+          </p>
+        </div>
+      </div>
+
+      <form #taskForm="ngForm"
+            (ngSubmit)="editingTaskId !== null ? updateTask() : createTask()">
+
+        <div class="form-group">
+          <label for="title">Task Title *</label>
+
+          <input
+            id="title"
+            type="text"
+            name="title"
+            [(ngModel)]="newTask.title"
+            placeholder="Enter task title"
+            required
+            minlength="2"
+            maxlength="100"
+          />
+
+          <small class="field-hint">
+            Between 2 and 100 characters.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+
+          <textarea
+            id="description"
+            name="description"
+            [(ngModel)]="newTask.description"
+            placeholder="Describe your task"
+            maxlength="1000"
+            rows="4">
+          </textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="dueDate">Due Date</label>
+
+          <input
+            id="dueDate"
+            type="date"
+            name="dueDate"
+            [(ngModel)]="newTask.dueDate"
+          />
+        </div>
+
+        <div class="form-row">
+
+          <div class="form-group">
+            <label for="priority">Priority</label>
+
+            <select
+              id="priority"
+              name="priority"
+              [(ngModel)]="newTask.priority">
+
+              <option value="LOW">Low</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HIGH">High</option>
+
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="status">Status</label>
+
+            <select
+              id="status"
+              name="status"
+              [(ngModel)]="newTask.status">
+
+              <option value="TODO">To Do</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="COMPLETED">Completed</option>
+
+            </select>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            type="submit"
+            [disabled]="saving || updating || !taskForm.valid || newTask.title.trim().length < 2">
+
+            {{
+            saving ? 'Creating...' :
+            updating ? 'Saving...' :
+            editingTaskId !== null ? 'Save Changes' : 'Create Task'
+            }}
+
+          </button>
+
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="cancelEdit()">
+            Cancel
+          </button>
+
+        </div>
+
+      </form>
+    </section>
+
+    <!-- TASKS SECTION -->
+    <section class="tasks-section">
+
+      <div class="section-header">
+        <div>
+          <h2>
+            {{
+            currentPage === 'Dashboard' ? 'Recent Tasks' :
+            currentPage === 'My Tasks' ? 'All Tasks' :
+            currentPage === 'Upcoming' ? 'Upcoming Tasks' :
+            'Completed Tasks'
+            }}
+          </h2>
+
+          <p>Keep track of what needs to get done.</p>
+        </div>
+
+        <span class="task-count">
+          {{ pageTasks.length }} tasks
+        </span>
+      </div>
+
+      <!-- SEARCH AND FILTERS -->
+      <div class="filter-bar">
+
+        <input
+          type="text"
+          name="searchText"
+          [(ngModel)]="searchText"
+          placeholder="Search tasks..."
+        />
+
+        <select name="statusFilter" [(ngModel)]="statusFilter">
+          <option value="ALL">All Statuses</option>
+          <option value="TODO">To Do</option>
+          <option value="IN_PROGRESS">In Progress</option>
+          <option value="COMPLETED">Completed</option>
+        </select>
+
+        <select name="priorityFilter" [(ngModel)]="priorityFilter">
+          <option value="ALL">All Priorities</option>
+          <option value="LOW">Low</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="HIGH">High</option>
+        </select>
+
+        <select name="sortBy" [(ngModel)]="sortBy">
+          <option value="dueDate">Sort: Due Date</option>
+          <option value="priority">Sort: Priority</option>
+          <option value="createdAt">Sort: Newest</option>
+        </select>
+
+      </div>
+
+      <!-- LOADING -->
+      <div *ngIf="loading" class="message">
+        Loading your tasks...
+      </div>
+
+      <!-- EMPTY RESULTS -->
+      <div
+        *ngIf="!loading && pageTasks.length === 0"
+        class="empty-state">
+
+        <div class="empty-icon">✓</div>
+
+        <h3>
+          {{
+          tasks.length === 0
+          ? 'No tasks yet'
+          : currentPage === 'Upcoming'
+          ? 'No upcoming tasks'
+          : currentPage === 'Completed'
+          ? 'No completed tasks'
+          : 'No matching tasks'
+          }}
+        </h3>
+
+        <p>
+          {{
+          tasks.length === 0
+          ? 'Create your first task to get started.'
+          : 'Try changing your search or filters.'
+          }}
+        </p>
+
+        <button
+          *ngIf="tasks.length === 0"
+          class="add-button"
+          (click)="openCreateForm()">
+          + Create Your First Task
+        </button>
+
+      </div>
+
+      <!-- TASK LIST -->
+      <div
+        class="task-list"
+        *ngIf="!loading && pageTasks.length > 0">
+
+        <div class="task-row" *ngFor="let task of pageTasks">
+
+          <div class="task-information">
+
+            <div class="task-title-line">
+              <h3>{{ task.title }}</h3>
+
+              <span *ngIf="isOverdue(task)" class="overdue-label">
+                Overdue
+              </span>
+            </div>
+
+            <p>
+              {{ task.description || 'No description provided' }}
+            </p>
+
+            <small *ngIf="task.dueDate">
+              Due: {{ task.dueDate | date:'mediumDate' }}
+            </small>
+
+          </div>
+
+          <span
+            class="priority"
+            [class.high]="task.priority === 'HIGH'"
+            [class.medium]="task.priority === 'MEDIUM'"
+            [class.low]="task.priority === 'LOW'">
+
+            {{ task.priority }}
+
+          </span>
+
+          <span
+            class="status"
+            [class.progress]="task.status === 'IN_PROGRESS'"
+            [class.todo]="task.status === 'TODO'"
+            [class.completed]="task.status === 'COMPLETED'">
+
+            {{
+              task.status === 'IN_PROGRESS' ? 'In Progress' :
+              task.status === 'COMPLETED' ? 'Completed' : 'To Do'
+            }}
+
+          </span>
+
+          <div class="task-actions">
+
+            <button
+              class="view-button"
+              (click)="viewDetails(task)">
+              View
+            </button>
+
+            <button
+              class="edit-button"
+              (click)="startEdit(task)">
+              Edit
+            </button>
+
+            <button
+              class="delete-button"
+              (click)="deleteTask(task.id)">
+              Delete
+            </button>
+
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+</div>
+
+<!-- TASK DETAILS MODAL -->
+<div
+  class="modal-overlay"
+  *ngIf="selectedTask as task"
+  (click)="closeDetails()">
+
+  <section
+    class="details-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="details-title"
+    (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <span class="modal-label">TASK DETAILS</span>
+        <h2 id="details-title">{{ task.title }}</h2>
+      </div>
+
+      <button
+        class="close-button"
+        type="button"
+        (click)="closeDetails()">
+        ×
+      </button>
+    </div>
+
+    <div class="details-content">
+
+      <div class="detail-item">
+        <span>Description</span>
+        <p>{{ task.description || 'No description provided.' }}</p>
+      </div>
+
+      <div class="detail-grid">
+
+        <div class="detail-item">
+          <span>Status</span>
+          <strong>{{ task.status.replace('_', ' ') }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Priority</span>
+          <strong>{{ task.priority }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Due Date</span>
+          <strong>
+            {{ task.dueDate ? (task.dueDate | date:'mediumDate') : 'Not set' }}
+          </strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Created At</span>
+          <strong>
+            {{ task.createdAt ? (task.createdAt | date:'medium') : 'Not available' }}
+          </strong>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="modal-actions">
+
+      <button
+        class="edit-button"
+        (click)="startEdit(task)">
+        Edit Task
+      </button>
+
+      <button
+        class="cancel-button"
+        (click)="closeDetails()">
+        Close
+      </button>
+
+    </div>
+
+  </section>
+</div>
