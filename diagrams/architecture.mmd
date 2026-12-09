@@ -1,0 +1,7 @@
+flowchart TD
+    A[User / Browser] --> B[Angular Frontend]
+    B -->|HTTP + JSON| C[Spring Boot REST API]
+    C --> D[Spring Data JPA / Hibernate]
+    D --> E[(PostgreSQL - Neon)]
+    B -.-> F[Netlify Hosting]
+    C -.-> G[Render Hosting]

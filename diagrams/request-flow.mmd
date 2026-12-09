@@ -1,0 +1,14 @@
+sequenceDiagram
+    actor U as User
+    participant A as Angular Frontend
+    participant S as Spring Boot REST API
+    participant J as JPA / Hibernate
+    participant D as PostgreSQL (Neon)
+    U->>A: Create / update / delete / search task
+    A->>S: HTTP request (JSON)
+    S->>J: Process request
+    J->>D: SQL query
+    D-->>J: Result
+    J-->>S: Entity / entities
+    S-->>A: JSON response + status code
+    A-->>U: Updated interface
